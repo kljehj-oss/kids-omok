@@ -1,0 +1,3338 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#6b4423" />
+  <meta name="description" content="유아·초등 입문용 무료 어린이 오목 웹 게임. 9×9·13×13·15×15 판 크기, 3단계 AI 봇·2인 대전, 위험 경보·3-3 표시·수순 표시·2단계 착수 지원." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="AI_KOKOK" />
+  <meta property="og:title" content="어린이 오목 | 유아·초등 입문용 무료 오목 웹 게임" />
+  <meta property="og:description" content="유아·초등 입문용 무료 어린이 오목 웹 게임. 9×9·13×13·15×15 판 크기, 3단계 AI 봇·2인 대전, 위험 경보·3-3 표시·수순 표시·2단계 착수 지원." />
+  <meta property="og:url" content="https://kljehj-oss.github.io/kids-omok/" />
+  <meta name="twitter:card" content="summary" />
+  <title>어린이 오목 | 유아·초등 입문용 무료 오목 웹 게임</title>
+  <script>
+    /* 잠금 해제 상태로 새로고침해도 잠금 화면이 깜빡이지 않도록 미리 표시 */
+    try {
+      if (sessionStorage.getItem("kids_omok_lock_ok_v1") === "1") {
+        document.documentElement.classList.add("unlocked");
+      }
+    } catch (e) {}
+  </script>
+  <style>
+    /* =========================================================
+       1. 전역 리셋 & 디자인 토큰
+       ========================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --bg-page-1: #faf4e8;
+      --bg-page-2: #ede0c8;
+      --bg-panel: #fffdf7;
+      --border-panel: #dcc5a2;
+
+      --wood-frame: #6b4423;
+      --wood-frame-light: #8a5a32;
+      --wood-board-1: #e3b778;
+      --wood-board-2: #c9924d;
+      --line-color: #3d2614;
+
+      --black-bg: #eef2f6;
+      --black-border: #94a3b8;
+      --black-text: #1e293b;
+
+      --white-bg: #fefce8;
+      --white-border: #d6c58a;
+      --white-text: #5c4618;
+
+      --text-main: #2d1e12;
+      --text-sub: #6b533e;
+      --accent-green: #15803d;
+      --accent-gold: #e59400;
+      --accent-orange: #d97706;
+      --accent-red: #dc2626;
+
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 7px;
+      --shadow-soft: 0 2px 7px rgba(68, 40, 18, 0.1);
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      height: 100dvh;
+      max-height: 100dvh;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: radial-gradient(circle at top, var(--bg-page-1) 0%, var(--bg-page-2) 100%);
+      color: var(--text-main);
+      font-family: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      outline: none;
+      transition: transform 0.1s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+      touch-action: manipulation;
+    }
+    button:active {
+      transform: scale(0.96);
+    }
+
+    /* =========================================================
+       2. 모바일 세로 화면 (< 720px) 꽉 찬 리치 레이아웃
+          - 9개 구성요소 전부 유지, 여백 85~90% 미세 압축
+          - 잘림 0%, 하단 빈 공간 0%
+       ========================================================= */
+    .app-shell {
+      width: 100%;
+      max-width: 540px;
+      height: 100dvh;
+      max-height: 100dvh;
+      margin: 0 auto;
+      padding: max(5px, env(safe-area-inset-top)) 8px calc(6px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      overflow: hidden;
+    }
+
+    .mobile-top-pane {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    /* 1) 상단 헤더 카드 */
+    .mobile-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--bg-panel);
+      border: 1.5px solid var(--border-panel);
+      border-radius: var(--radius-md);
+      padding: 4px 8px;
+      box-shadow: var(--shadow-soft);
+      overflow: hidden;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .brand-logo {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 30%, #64748b 0%, #1e293b 55%, #020617 100%);
+      border: 1.5px solid #d9b073;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: #fde047;
+      font-weight: 900;
+    }
+
+    .brand-title {
+      font-size: 13.5px;
+      font-weight: 900;
+      letter-spacing: -0.4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .size-pill {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #efe2cc;
+      color: var(--text-sub);
+      flex-shrink: 0;
+    }
+
+    .icon-btn-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      height: 25px;
+      min-width: 26px;
+      padding: 0 6px;
+      border-radius: var(--radius-sm);
+      background: #f2e4ce;
+      border: 1.5px solid #d5bc96;
+      color: var(--text-main);
+      font-size: 11.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      white-space: nowrap;
+    }
+    .icon-btn:hover { background: #e8d4b5; }
+    .icon-btn.accent {
+      background: var(--accent-orange);
+      border-color: #b45309;
+      color: #fff;
+    }
+    .icon-btn.accent:hover { background: #b45309; }
+    .icon-btn.active-max {
+      background: var(--accent-green);
+      border-color: #14532d;
+      color: #fff;
+    }
+
+    /* 2) 난이도 선택 바 */
+    .diff-switcher {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 3px;
+      background: #efe2cc;
+      padding: 2px;
+      border-radius: 8px;
+      border: 1.5px solid #d9c2a0;
+    }
+    .diff-btn {
+      padding: 3.5px 2px;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 10.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      text-align: center;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .diff-btn:hover {
+      background: rgba(255, 255, 255, 0.55);
+      color: var(--text-main);
+    }
+    .diff-btn.active {
+      background: var(--accent-green);
+      color: #ffffff;
+      box-shadow: 0 1px 3px rgba(21, 128, 61, 0.3);
+    }
+    .pvp-mode-banner {
+      display: none;
+      width: 100%;
+      padding: 3.5px 7px;
+      border-radius: 8px;
+      background: #e8f5ee;
+      border: 1.5px solid #87cca9;
+      color: var(--accent-green);
+      font-size: 11px;
+      font-weight: 800;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    /* 3) 플레이어 카드 */
+    .player-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 5px;
+    }
+
+    .player-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 4px 7px;
+      border-radius: 8px;
+      border: 2px solid transparent;
+      min-width: 0;
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .player-card.black {
+      background: var(--black-bg);
+      color: var(--black-text);
+      border-color: var(--black-border);
+    }
+    .player-card.white {
+      background: var(--white-bg);
+      color: var(--white-text);
+      border-color: var(--white-border);
+    }
+    .player-card.active-turn {
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 0 2px rgba(229, 148, 0, 0.3);
+    }
+
+    .player-left {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .stone-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .stone-dot.black {
+      background: radial-gradient(circle at 32% 30%, #64748b, #0f172a 70%);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    }
+    .stone-dot.white {
+      background: radial-gradient(circle at 32% 30%, #ffffff, #e2e8f0 75%, #cbd5e1 100%);
+      border: 1px solid #94a3b8;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    }
+
+    .player-name {
+      font-size: 11px;
+      font-weight: 900;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .role-pill {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.08);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* 4) 짙은 갈색 차례 배너 */
+    .turn-banner {
+      width: 100%;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: #472a16;
+      color: #fff8eb;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .turn-banner.danger-alert {
+      background: #c62828;
+      animation: pulseCheck 0.75s infinite alternate;
+    }
+    .turn-banner.win-alert {
+      background: #15803d;
+    }
+    @keyframes pulseCheck {
+      from { transform: scale(1); }
+      to { transform: scale(1.015); }
+    }
+
+    /* =========================================================
+       3. 5) 정사각형 전통 원목 오목판 (1:1 비율)
+       ========================================================= */
+    .board-pane {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .board-frame {
+      width: 300px;
+      height: 300px;
+      aspect-ratio: 1 / 1;
+      background: linear-gradient(145deg, var(--wood-frame-light), var(--wood-frame));
+      border: 5px solid var(--wood-frame);
+      border-radius: 9px;
+      box-shadow: 0 6px 18px rgba(58, 34, 16, 0.25), inset 0 1px 2px rgba(255, 255, 255, 0.28);
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+      touch-action: manipulation;
+    }
+
+    .board-surface {
+      width: 100%;
+      height: 100%;
+      border-radius: 4px;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(110, 65, 20, 0.045) 0px,
+          rgba(110, 65, 20, 0.045) 2px,
+          transparent 2px,
+          transparent 13px
+        ),
+        linear-gradient(155deg, var(--wood-board-1), var(--wood-board-2));
+      box-shadow: inset 0 0 16px rgba(82, 47, 16, 0.24);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .board-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+    }
+
+    /* 2단계 착수 확인 플로팅 바 (판 하단 안쪽 absolute) */
+    .confirm-place-bar {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: rgba(45, 30, 18, 0.9);
+      padding: 4px 8px;
+      border-radius: 999px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      z-index: 20;
+      white-space: nowrap;
+    }
+    .confirm-place-bar.show { display: flex; }
+    .confirm-place-btn {
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #16a34a;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 900;
+      box-shadow: 0 2px 0 #14532d;
+    }
+    .confirm-cancel-btn {
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: #78716c;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    /* 보드 상단/중앙 알림 배너 */
+    .board-flash {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.85);
+      background: rgba(185, 28, 28, 0.94);
+      color: #fff;
+      border: 2.5px solid #fde047;
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-size: clamp(13px, 3.5vw, 17px);
+      font-weight: 900;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.38);
+      pointer-events: none;
+      opacity: 0;
+      z-index: 30;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+    }
+    .board-flash.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+    .board-flash.nudge {
+      background: rgba(217, 119, 6, 0.96);
+      border-color: #fef08a;
+    }
+    .board-flash.win {
+      top: 50%;
+      transform: translate(-50%, -50%) scale(0.85);
+      background: rgba(21, 128, 61, 0.96);
+      border-color: #fde047;
+      font-size: clamp(16px, 4.5vw, 22px);
+      padding: 10px 20px;
+    }
+    .board-flash.win.show {
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    /* SVG 애니메이션 */
+    @keyframes pulseSvg {
+      0% { opacity: 0.95; transform: scale(1); }
+      100% { opacity: 0.45; transform: scale(1.16); }
+    }
+    .svg-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseSvg 0.75s infinite alternate;
+    }
+
+    @keyframes shakeSvg {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-4px); }
+      40% { transform: translateX(4px); }
+      60% { transform: translateX(-3px); }
+      80% { transform: translateX(3px); }
+    }
+    .svg-shake {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: shakeSvg 0.35s ease-in-out 2;
+    }
+
+    @keyframes winLineGlow {
+      0% { stroke-opacity: 0.95; stroke-width: 7; }
+      100% { stroke-opacity: 0.65; stroke-width: 10; }
+    }
+    .win-line-anim {
+      animation: winLineGlow 0.7s infinite alternate;
+    }
+
+    /* =========================================================
+       4. 하단/우측 컨트롤 대시보드 (.side-pane)
+       ========================================================= */
+    .side-pane {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .panel-card {
+      width: 100%;
+      min-width: 0;
+      overflow: hidden;
+      background: var(--bg-panel);
+      border: 1.5px solid var(--border-panel);
+      border-radius: var(--radius-md);
+      padding: 5px 8px;
+      box-shadow: var(--shadow-soft);
+      flex-shrink: 0;
+    }
+
+    .pc-only { display: none; }
+
+    .mode-bar-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      background: #f5e9d4;
+      border: 1.5px solid #d6bd95;
+      border-radius: 7px;
+      padding: 4px 7px;
+      color: var(--text-main);
+      font-size: 11px;
+      font-weight: 800;
+      min-width: 0;
+    }
+    .mode-bar-btn:hover { background: #ebd8b8; }
+    .mode-bar-text {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .mode-bar-badge {
+      flex-shrink: 0;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--accent-orange);
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    /* 6) 말풍선 안내 카드 */
+    .tip-card {
+      background: #fffbeb;
+      border-color: #f0d08a;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+    }
+    .tip-avatar {
+      font-size: 18px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .tip-text {
+      font-size: 11.5px;
+      line-height: 1.3;
+      font-weight: 700;
+      color: #5c3a14;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+      flex: 1;
+    }
+
+    /* 7) 3열 액션 버튼 카드 (아이콘 위 + 글자 아래 2줄 구성) */
+    .action-card {
+      padding: 4px 6px;
+    }
+    .action-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 5px;
+    }
+    .act-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5px;
+      padding: 5px 3px;
+      border-radius: 8px;
+      background: #f6ead7;
+      border: 1.5px solid #d9c09b;
+      color: var(--text-main);
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      min-width: 0;
+    }
+    .act-btn:hover { background: #ecdbbe; }
+    .act-btn.hint-btn {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+    .act-btn.new-btn {
+      background: #e0f2fe;
+      border-color: #38bdf8;
+      color: #0369a1;
+    }
+    .act-ico {
+      font-size: 13px;
+      line-height: 1;
+    }
+
+    /* 8) 2x2 학습 보조 토글 카드 */
+    .toggle-card {
+      padding: 4px 6px;
+    }
+    .toggle-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 4px;
+    }
+    .toggle-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3px;
+      padding: 4px 7px;
+      border-radius: 7px;
+      background: #f6eedf;
+      border: 1.5px solid #dfd0b8;
+      color: var(--text-sub);
+      font-size: 10.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      min-width: 0;
+    }
+    .toggle-chip.on {
+      background: #e5f6ed;
+      border-color: #87cca9;
+      color: var(--accent-green);
+    }
+    .toggle-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .toggle-badge {
+      font-size: 9px;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.08);
+      flex-shrink: 0;
+    }
+    .toggle-chip.on .toggle-badge {
+      background: var(--accent-green);
+      color: #fff;
+    }
+
+    /* 9) 하단 타이머 & 전적 통합 카드 */
+    .status-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+      padding: 5px 8px;
+    }
+
+    .timer-section {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .timer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      min-width: 0;
+    }
+    .timer-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-sub);
+      white-space: nowrap;
+    }
+    .timer-right {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .timer-val {
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--accent-green);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .timer-val.amber { color: #d97706; }
+    .timer-val.red { color: #dc2626; }
+    .timer-val.paused { color: var(--text-sub); font-size: 11px; }
+
+    .timer-pause-btn {
+      height: 20px;
+      min-width: 24px;
+      padding: 0 5px;
+      border-radius: 5px;
+      background: #efe2cc;
+      border: 1.5px solid #d5bc96;
+      color: var(--text-main);
+      font-size: 10px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .timer-pause-btn:hover { background: #e3cfa8; }
+    .timer-pause-btn.is-paused {
+      background: var(--accent-orange);
+      border-color: #b45309;
+      color: #fff;
+    }
+
+    .timer-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #ede0cb;
+      overflow: hidden;
+      border: 1px solid #dcc7a7;
+    }
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: #16a34a;
+      transition: width 0.35s linear, background-color 0.25s ease;
+    }
+    .timer-fill.amber { background: #f59e0b; }
+    .timer-fill.red {
+      background: #ef4444;
+      animation: timerPulse 0.7s infinite alternate;
+    }
+    .timer-fill.paused { background: #a8957e; }
+    @keyframes timerPulse {
+      from { opacity: 1; }
+      to { opacity: 0.5; }
+    }
+
+    .card-divider {
+      width: 100%;
+      height: 0;
+      border-top: 1px dashed #e2cfa9;
+      flex-shrink: 0;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+    }
+    .stat-box {
+      background: #f8f1e4;
+      border: 1px solid #e5d4b7;
+      border-radius: 7px;
+      padding: 3px 4px;
+      text-align: center;
+      min-width: 0;
+    }
+    .stat-label {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: var(--text-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .stat-val {
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--text-main);
+      margin-top: 1px;
+      white-space: nowrap;
+    }
+
+    /* =========================================================
+       5. PC 가로 화면 (>= 720px) 완벽 대칭 2단 레이아웃
+          - 좌측 정사각형 오목판 + 우측 280px 대시보드 높이 1px 일치
+       ========================================================= */
+    @media (min-width: 720px) {
+      .app-shell {
+        max-width: none;
+        padding: 12px;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+      }
+
+      .mobile-top-pane { display: none; }
+      .pc-only { display: flex; flex-direction: column; gap: 6px; }
+
+      .board-pane {
+        width: auto;
+      }
+
+      .board-frame {
+        border-width: 6px;
+      }
+
+      .side-pane {
+        width: 280px;
+        flex: 0 0 280px;
+        max-width: 280px;
+        gap: 7px;
+        overflow: hidden;
+      }
+
+      .panel-card {
+        padding: 8px 10px;
+      }
+
+      .tip-card {
+        min-height: 48px;
+      }
+      .tip-text {
+        white-space: normal;
+        word-break: keep-all;
+        font-size: 12px;
+        line-height: 1.38;
+      }
+
+      .side-pane > .status-card {
+        flex: 1 1 0;
+        min-height: 0;
+        justify-content: center;
+        gap: 8px;
+      }
+
+      .pc-header-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px;
+        min-width: 0;
+      }
+    }
+
+    /* =========================================================
+       6. 모달, 종료 대기 화면, 토스트, 폭죽 캔버스
+       ========================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 18, 8, 0.56);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 390px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      background: var(--bg-panel);
+      border: 2.5px solid var(--border-panel);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.3);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .exit-modal-box {
+      max-width: 340px;
+      text-align: center;
+      border-radius: 20px;
+      border: 3px solid #f0c987;
+      padding: 20px 18px;
+      gap: 12px;
+    }
+
+    .modal-title {
+      font-size: 16.5px;
+      font-weight: 900;
+      text-align: center;
+      color: var(--text-main);
+      word-break: keep-all;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .field-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-sub);
+    }
+    .seg-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .seg-row.cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .seg-btn {
+      padding: 8px 4px;
+      border-radius: 8px;
+      background: #f5ebd9;
+      border: 1.5px solid #d6be98;
+      color: var(--text-main);
+      font-size: 11.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      text-align: center;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .seg-btn.active {
+      background: var(--accent-green);
+      border-color: #14532d;
+      color: #ffffff;
+    }
+    .modal-footer {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .btn-primary {
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--accent-orange);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 900;
+    }
+    .btn-green {
+      padding: 11px;
+      border-radius: 12px;
+      background: #15803d;
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 900;
+      box-shadow: 0 3px 0 #14532d;
+    }
+    .btn-danger {
+      padding: 11px;
+      border-radius: 12px;
+      background: #dc2626;
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 900;
+      box-shadow: 0 3px 0 #991b1b;
+    }
+    .btn-secondary {
+      padding: 10px;
+      border-radius: 10px;
+      background: #e9dcc6;
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .goodbye-screen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top, #fff9ec 0%, #ead6b5 100%);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      z-index: 300;
+    }
+    .goodbye-screen.open { display: flex; }
+    .goodbye-card {
+      width: 100%;
+      max-width: 340px;
+      background: var(--bg-panel);
+      border: 3px solid var(--border-panel);
+      border-radius: 22px;
+      padding: 28px 20px;
+      box-shadow: 0 14px 36px rgba(68, 40, 18, 0.18);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(45, 30, 18, 0.94);
+      color: #fff;
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 200;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 150;
+    }
+
+    /* =========================================================
+       입장 암호 잠금 화면 (KOKOK 블로그 연동)
+       ========================================================= */
+    .is-hidden { display: none !important; }
+    html.unlocked .lock-backdrop { display: none !important; }
+
+    .lock-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 400;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background: radial-gradient(circle at 50% 6%, #fffaf0 0%, #f6e8cf 44%, #e3c9a3 100%);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .lock-backdrop.open { display: flex; }
+
+    /* 배경에 은은한 오목판 격자 무늬 */
+    .lock-backdrop::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(107, 68, 35, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(107, 68, 35, 0.08) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+    }
+
+    .lock-card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 368px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      background: var(--bg-panel);
+      border: 3px solid var(--wood-frame);
+      border-radius: 20px;
+      box-shadow: 0 16px 34px rgba(68, 40, 18, 0.26), inset 0 0 0 3px rgba(255, 255, 255, 0.72);
+      padding: 16px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+      text-align: center;
+    }
+
+    .lock-stone-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 0 2px;
+    }
+    .lock-stone {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.28);
+    }
+    .lock-stone.b {
+      background: radial-gradient(circle at 32% 30%, #64748b 0%, #1e293b 52%, #020617 100%);
+    }
+    .lock-stone.w {
+      background: radial-gradient(circle at 32% 30%, #ffffff 0%, #f1f5f9 65%, #cbd5e1 100%);
+      border: 1px solid #cbd5e1;
+    }
+
+    .lock-heading {
+      margin: 0;
+      font-size: 23px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      color: var(--text-main);
+      line-height: 1.15;
+    }
+    .lock-sub {
+      margin: 0;
+      font-size: 12.5px;
+      font-weight: 800;
+      line-height: 1.45;
+      color: var(--text-sub);
+      word-break: keep-all;
+    }
+    .lock-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
+    }
+    .lock-chip {
+      background: #f7ead3;
+      border: 1.5px solid #d9bd96;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 900;
+      color: #6b4423;
+      white-space: nowrap;
+    }
+    .lock-box {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      background: #fff9ec;
+      border: 2px solid var(--border-panel);
+      border-radius: 14px;
+      padding: 11px 12px;
+      text-align: center;
+    }
+    .lock-title {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+    .lock-desc {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-sub);
+      line-height: 1.48;
+      margin: 0;
+      word-break: keep-all;
+    }
+    .lock-input-row {
+      display: flex;
+      gap: 6px;
+      align-items: stretch;
+    }
+    .lock-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      border: 2.5px solid #c2915b;
+      background: #fffdf8;
+      border-radius: 11px;
+      padding: 10px 11px;
+      font-size: 16px;
+      font-weight: 900;
+      font-family: inherit;
+      color: var(--text-main);
+      letter-spacing: 1px;
+      -webkit-user-select: text;
+      user-select: text;
+    }
+    .lock-input::placeholder {
+      font-weight: 800;
+      color: #b08968;
+      letter-spacing: 0;
+      font-size: 13px;
+    }
+    .lock-input:focus {
+      outline: none;
+      border-color: #e57c00;
+      box-shadow: 0 0 0 3px rgba(255, 159, 28, 0.28);
+    }
+    .lock-submit {
+      flex: 0 0 auto;
+      background: linear-gradient(180deg, #ffd166 0%, #f0a91c 100%);
+      border: 2.5px solid #964d00;
+      color: #3d2817;
+      font-size: 14px;
+      font-weight: 900;
+      padding: 0 15px;
+      border-radius: 11px;
+      touch-action: manipulation;
+    }
+    .lock-submit:active { transform: translateY(2px); }
+    .lock-error {
+      background: #ffe9e5;
+      border: 1.5px solid #e07a68;
+      border-radius: 10px;
+      color: #a5281b;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 7px 9px;
+      line-height: 1.42;
+      animation: lockShake 0.32s ease;
+    }
+    @keyframes lockShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+    .lock-blog-link {
+      display: block;
+      text-decoration: none;
+      background: #f3dfc1;
+      border: 2px solid #c2915b;
+      border-radius: 11px;
+      color: #5b3a1a;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 8px;
+    }
+    .lock-foot {
+      margin: 0;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #a08256;
+      line-height: 1.4;
+      word-break: keep-all;
+    }
+    @media (min-width: 720px) {
+      .lock-card { max-width: 424px; padding: 22px 20px 18px; gap: 10px; }
+      .lock-heading { font-size: 26px; }
+      .lock-sub { font-size: 13.5px; }
+      .lock-chip { font-size: 11.5px; }
+      .lock-desc { font-size: 12.5px; }
+      .lock-input { padding: 11px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="lock-backdrop open" id="lockScreen" role="dialog" aria-modal="true" aria-labelledby="lockHeading">
+    <div class="lock-card">
+      <div class="lock-stone-row" aria-hidden="true">
+        <span class="lock-stone b"></span>
+        <span class="lock-stone w"></span>
+        <span class="lock-stone b"></span>
+        <span class="lock-stone w"></span>
+        <span class="lock-stone b"></span>
+      </div>
+      <h1 class="lock-heading" id="lockHeading">어린이 오목</h1>
+      <p class="lock-sub">
+        위험 경보·3-3 표시로 쉽게 익히는 무료 오목 놀이<br>
+        유아부터 초등까지 혼자서도, 가족과 함께도 둘 수 있어요
+      </p>
+      <div class="lock-chips" aria-hidden="true">
+        <span class="lock-chip">📏 9×9·13×13·15×15</span>
+        <span class="lock-chip">🤖 3단계 봇·2인 대전</span>
+        <span class="lock-chip">▲ 위험 경보·3-3 표시</span>
+      </div>
+      <div class="lock-box">
+        <div class="lock-title">🔒 입장 암호</div>
+        <p class="lock-desc">
+          <b>ai_kokok</b> 블로그의 「어린이 오목」 글 본문에 적힌<br>
+          입장 암호를 입력하면 바로 시작됩니다.
+        </p>
+        <div class="lock-input-row">
+          <input
+            id="lock-input"
+            class="lock-input"
+            type="text"
+            inputmode="latin"
+            autocomplete="off"
+            autocapitalize="none"
+            autocorrect="off"
+            spellcheck="false"
+            placeholder="입장 암호를 입력하세요"
+            aria-label="입장 암호"
+          />
+          <button type="button" class="lock-submit" id="lockSubmit">확인</button>
+        </div>
+        <div id="lock-error" class="lock-error is-hidden" role="alert">
+          입장 암호가 맞지 않아요. KOKOK 블로그 글 본문에서 암호를 확인해 주세요!
+        </div>
+        <a
+          class="lock-blog-link"
+          href="https://blog.naver.com/ai_kokok"
+          target="_blank"
+          rel="noopener noreferrer"
+        >📖 KOKOK 블로그에서 암호 확인하기</a>
+      </div>
+      <p class="lock-foot">암호는 한 번 입력하면 이 탭을 닫을 때까지 유지돼요.</p>
+    </div>
+  </div>
+
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="app-shell" id="appShell">
+    <!-- 모바일 전용 상단 영역 (< 720px): 1)헤더 2)난이도 3)플레이어 4)차례 배너 -->
+    <div class="mobile-top-pane" id="mobileTopPane">
+      <!-- 1) 상단 헤더 카드 -->
+      <header class="mobile-header">
+        <div class="brand-box">
+          <div class="brand-logo">5</div>
+          <div class="brand-title">어린이 오목</div>
+          <span class="size-pill" id="mobSizePill">13×13</span>
+        </div>
+        <div class="icon-btn-row">
+          <button class="icon-btn" id="btnMaxMob" title="최대화 / 전체화면">⛶</button>
+          <button class="icon-btn" id="btnSoundMob" title="소리 켜기/끄기">🔊</button>
+          <button class="icon-btn accent" id="btnSettingsMob">⚙️ 설정</button>
+        </div>
+      </header>
+
+      <!-- 2) 난이도 선택 바 -->
+      <div class="diff-switcher" id="mobDiffSwitcher">
+        <button class="diff-btn active" data-diff="easy">🐥 쉬움</button>
+        <button class="diff-btn" data-diff="medium">🐰 중간</button>
+        <button class="diff-btn" data-diff="hard">🦊 어려움</button>
+      </div>
+      <div class="pvp-mode-banner" id="mobPvpBanner">👥 2인 마주보기 대전</div>
+
+      <!-- 3) 플레이어 카드 -->
+      <div class="player-grid">
+        <div class="player-card black" id="mobCardBlack">
+          <div class="player-left">
+            <span class="stone-dot black"></span>
+            <span class="player-name">흑돌 (선공)</span>
+          </div>
+          <span class="role-pill" id="mobRoleBlack">나</span>
+        </div>
+        <div class="player-card white" id="mobCardWhite">
+          <div class="player-left">
+            <span class="stone-dot white"></span>
+            <span class="player-name">백돌 (후공)</span>
+          </div>
+          <span class="role-pill" id="mobRoleWhite">봇</span>
+        </div>
+      </div>
+
+      <!-- 4) 짙은 갈색 차례 배너 -->
+      <div class="turn-banner" id="mobTurnBanner">⚫ 흑돌 차례입니다</div>
+    </div>
+
+    <!-- 5) 정사각형 전통 원목 오목판 -->
+    <section class="board-pane" id="boardPane">
+      <div class="board-frame" id="boardFrame">
+        <div class="board-surface">
+          <svg class="board-svg" id="boardSvg" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid meet"></svg>
+          <div class="confirm-place-bar" id="confirmPlaceBar">
+            <button class="confirm-place-btn" id="btnConfirmPlace">✅ 여기에 두기</button>
+            <button class="confirm-cancel-btn" id="btnCancelPlace">취소</button>
+          </div>
+          <div class="board-flash" id="boardFlash">오목 완성!</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 하단(모바일) / 우측(PC 280px) 대시보드 -->
+    <aside class="side-pane" id="sidePane">
+      <!-- PC 전용 상단 패널 (>= 720px) -->
+      <div class="panel-card pc-only">
+        <div class="pc-header-row">
+          <div class="brand-box">
+            <div class="brand-logo">5</div>
+            <div class="brand-title">어린이 오목</div>
+            <span class="size-pill" id="pcSizePill">13×13</span>
+          </div>
+          <div class="icon-btn-row">
+            <button class="icon-btn" id="btnMaxPc" title="최대화 / 전체화면">⛶</button>
+            <button class="icon-btn" id="btnSoundPc" title="소리 켜기/끄기">🔊</button>
+            <button class="icon-btn accent" id="btnSettingsPc" title="대국 설정">⚙️</button>
+          </div>
+        </div>
+
+        <button class="mode-bar-btn" id="btnQuickMode">
+          <span class="mode-bar-text" id="pcModeSummary">🤖 봇 대전 · 13×13 · 흑(나)</span>
+          <span class="mode-bar-badge">변경</span>
+        </button>
+
+        <div class="diff-switcher" id="pcDiffSwitcher">
+          <button class="diff-btn active" data-diff="easy">🐥 쉬움</button>
+          <button class="diff-btn" data-diff="medium">🐰 중간</button>
+          <button class="diff-btn" data-diff="hard">🦊 어려움</button>
+        </div>
+        <div class="pvp-mode-banner" id="pcPvpBanner">👥 2인 마주보기 대전</div>
+
+        <div class="player-grid">
+          <div class="player-card black" id="pcCardBlack">
+            <div class="player-left">
+              <span class="stone-dot black"></span>
+              <span class="player-name">흑 (선공)</span>
+            </div>
+            <span class="role-pill" id="pcRoleBlack">나</span>
+          </div>
+          <div class="player-card white" id="pcCardWhite">
+            <div class="player-left">
+              <span class="stone-dot white"></span>
+              <span class="player-name">백 (후공)</span>
+            </div>
+            <span class="role-pill" id="pcRoleWhite">봇</span>
+          </div>
+        </div>
+
+        <div class="turn-banner" id="pcTurnBanner">⚫ 흑돌 차례입니다</div>
+      </div>
+
+      <!-- 6) 말풍선 안내 카드 -->
+      <div class="panel-card tip-card">
+        <div class="tip-avatar" id="tipAvatar">🐥</div>
+        <div class="tip-text" id="tipText">흑돌(⚫) 차례예요! 5개를 나란히 이어보세요.</div>
+      </div>
+
+      <!-- 7) 3열 액션 버튼 카드 (2줄 구성) -->
+      <div class="panel-card action-card">
+        <div class="action-grid">
+          <button class="act-btn hint-btn" id="btnHint">
+            <span class="act-ico">★</span>
+            <span>추천 수</span>
+          </button>
+          <button class="act-btn" id="btnUndo">
+            <span class="act-ico">↩</span>
+            <span>무르기</span>
+          </button>
+          <button class="act-btn new-btn" id="btnNewGame">
+            <span class="act-ico">🔄</span>
+            <span>새 게임</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 8) 2x2 학습 보조 토글 카드 -->
+      <div class="panel-card toggle-card">
+        <div class="toggle-grid">
+          <button class="toggle-chip on" id="togDanger">
+            <span class="toggle-label">▲ 위험 경보</span>
+            <span class="toggle-badge" id="togDangerVal">ON</span>
+          </button>
+          <button class="toggle-chip on" id="togThreeThree">
+            <span class="toggle-label">✕ 3-3 표시</span>
+            <span class="toggle-badge" id="togThreeThreeVal">ON</span>
+          </button>
+          <button class="toggle-chip" id="togNumbers">
+            <span class="toggle-label">🔢 수순 표시</span>
+            <span class="toggle-badge" id="togNumbersVal">OFF</span>
+          </button>
+          <button class="toggle-chip" id="togTwoStep">
+            <span class="toggle-label">✋ 2단계 착수</span>
+            <span class="toggle-badge" id="togTwoStepVal">OFF</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 9) 하단 타이머 & 전적 통합 카드 -->
+      <div class="panel-card status-card">
+        <div class="timer-section">
+          <div class="timer-header">
+            <span class="timer-title">⏱ 생각 시간</span>
+            <div class="timer-right">
+              <span class="timer-val" id="timerVal">60초</span>
+              <button class="timer-pause-btn" id="btnTimerPause" title="일시정지 / 재개">⏸</button>
+            </div>
+          </div>
+          <div class="timer-track">
+            <div class="timer-fill" id="timerFill"></div>
+          </div>
+        </div>
+
+        <div class="card-divider"></div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">현재 수순</div>
+            <div class="stat-val" id="statMoves">0수</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">⚫ 흑 승리</div>
+            <div class="stat-val" id="statBlackWins">0승</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">⚪ 백 승리</div>
+            <div class="stat-val" id="statWhiteWins">0승</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- 대국 설정 모달 -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-box">
+      <div class="modal-title">⚙️ 오목 설정 (새 게임)</div>
+
+      <div class="field-group">
+        <div class="field-label">1. 바둑판 크기</div>
+        <div class="seg-row cols-3" id="segSize">
+          <button class="seg-btn" data-val="9">9×9 연습</button>
+          <button class="seg-btn active" data-val="13">13×13 추천</button>
+          <button class="seg-btn" data-val="15">15×15 정통</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-label">2. 대전 방식</div>
+        <div class="seg-row" id="segMode">
+          <button class="seg-btn active" data-val="ai">🤖 봇 대전</button>
+          <button class="seg-btn" data-val="pvp">👥 2인 대전</button>
+        </div>
+      </div>
+
+      <div id="aiConfigArea" style="display:flex;flex-direction:column;gap:9px;">
+        <div class="field-group">
+          <div class="field-label">3. 내 돌 선택</div>
+          <div class="seg-row" id="segColor">
+            <button class="seg-btn active" data-val="1">⚫ 흑 (선공)</button>
+            <button class="seg-btn" data-val="2">⚪ 백 (후공)</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label">4. 봇 난이도</div>
+          <div class="seg-row cols-3" id="segDiff">
+            <button class="seg-btn active" data-val="easy">🐥 쉬움</button>
+            <button class="seg-btn" data-val="medium">🐰 중간</button>
+            <button class="seg-btn" data-val="hard">🦊 어려움</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-label">5. 생각 시간 (타이머)</div>
+        <div class="seg-row cols-3" id="segTimer">
+          <button class="seg-btn active" data-val="60">⏱ 60초</button>
+          <button class="seg-btn" data-val="30">⏱ 30초</button>
+          <button class="seg-btn" data-val="0">∞ 없음</button>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" id="btnCancelSettings">취소</button>
+        <button class="btn-primary" id="btnStartNewGame">새 대국 시작</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 새 게임 확인 모달 -->
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal-box" style="max-width:330px;text-align:center;">
+      <div class="modal-title">🔄 새 게임을 시작할까요?</div>
+      <div style="font-size:13px;color:var(--text-sub);line-height:1.5;">
+        현재 두고 있는 오목판이 초기화됩니다.
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="btnConfirmNo">계속 두기</button>
+        <button class="btn-primary" id="btnConfirmYes">설정 열기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 뒤로 가기 종료 확인 팝업 -->
+  <div class="modal-backdrop" id="exitModal">
+    <div class="modal-box exit-modal-box">
+      <div style="font-size:44px;line-height:1;">🐥</div>
+      <div class="modal-title">잠깐! 오목을 그만둘까요? 🐥</div>
+      <div style="font-size:13px;color:var(--text-sub);line-height:1.55;word-break:keep-all;">
+        진행 중인 대국은 자동으로 저장돼요!<br/>
+        나중에 다시 이어서 둘 수 있어요.
+      </div>
+      <div class="modal-footer">
+        <button class="btn-green" id="btnExitStay">계속하기</button>
+        <button class="btn-danger" id="btnExitLeave">종료하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 종료 대기 안내 화면 -->
+  <div class="goodbye-screen" id="goodbyeScreen">
+    <div class="goodbye-card">
+      <div style="font-size:54px;line-height:1;">🐥</div>
+      <div style="font-size:20px;font-weight:900;">다음에 또 만나요! 🐥</div>
+      <div style="font-size:13px;color:var(--text-sub);line-height:1.55;word-break:keep-all;">
+        오목 대국이 안전하게 저장되었어요.<br/>
+        스마트폰 홈 버튼이나 창 닫기로<br/>
+        앱을 편하게 닫아주세요.
+      </div>
+      <button class="btn-green" id="btnReturnFromGoodbye" style="width:100%;margin-top:6px;">
+        다시 오목판으로 돌아가기
+      </button>
+    </div>
+  </div>
+
+  <!-- 승패 결과 모달 -->
+  <div class="modal-backdrop" id="resultModal">
+    <div class="modal-box" style="max-width:340px;text-align:center;">
+      <div style="font-size:44px;line-height:1;" id="resultEmoji">🏆</div>
+      <div class="modal-title" id="resultTitle">흑돌 승리!</div>
+      <div style="font-size:13.5px;color:var(--text-sub);line-height:1.5;" id="resultDesc">멋지게 5목을 완성했어요!</div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="btnCloseResult">판 보기</button>
+        <button class="btn-primary" id="btnPlayAgain">한 판 더!</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* =========================================================
+         1. 상수 및 게임 상태
+         ========================================================= */
+      const STORAGE_KEY = "omok_kids_v3_save";
+      const EMPTY = 0;
+      const BLACK = 1;
+      const WHITE = 2;
+      const DIRS = [
+        [0, 1],  // 가로
+        [1, 0],  // 세로
+        [1, 1],  // 대각선 ↘
+        [1, -1]  // 대각선 ↙
+      ];
+
+      const STAR_POINTS = {
+        9:  [[2,2], [2,6], [4,4], [6,2], [6,6]],
+        13: [[3,3], [3,9], [6,6], [9,3], [9,9]],
+        15: [[3,3], [3,11], [7,7], [11,3], [11,11], [3,7], [7,3], [7,11], [11,7]]
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function isTouchDefault() {
+        try {
+          return window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 720;
+        } catch (e) {
+          return window.innerWidth < 720;
+        }
+      }
+
+      let state = {
+        size: 13,              // 9 | 13 | 15
+        board: [],
+        moves: [],             // [{ r, c, color }]
+        turn: BLACK,
+        mode: "ai",            // "ai" | "pvp"
+        playerColor: BLACK,    // BLACK(1) | WHITE(2)
+        aiDiff: "easy",        // "easy" | "medium" | "hard"
+        showDanger: true,
+        showThreeThree: true,
+        showNumbers: false,
+        twoStepPlace: isTouchDefault(),
+        soundOn: true,
+        timerLimit: 60,        // 60 | 30 | 0
+        blackWins: 0,
+        whiteWins: 0,
+        gameOver: false,
+        winner: 0,             // 0 | 1 | 2 | 3(draw)
+        winLine: null          // [{ r, c }, ...]
+      };
+
+      let previewPos = null;
+      let hintPos = null;
+      let forbiddenFlash = null;
+      let dangerSpots = [];
+      let forbiddenSpots = [];
+      let aiThinking = false;
+      let aiTimer = null;
+      let flashTimer = null;
+      let pendingConfig = {};
+      let isMaximized = false;
+      let allowExit = false;
+
+      // 타이머 런타임 상태
+      let timerRemaining = 60;
+      let timerPaused = false;
+      let timerNotified = false;
+      let timerInterval = null;
+
+      /* =========================================================
+         2. 동적 레이아웃 동기화 (잘림 0% & 하단 빈 공간 0%)
+         ========================================================= */
+      function getRealViewport() {
+        const vv = window.visualViewport;
+        return {
+          w: vv ? Math.floor(vv.width) : window.innerWidth,
+          h: vv ? Math.floor(vv.height) : window.innerHeight
+        };
+      }
+
+      function syncLayout() {
+        const shell = $("appShell");
+        const frame = $("boardFrame");
+        const side = $("sidePane");
+        const topPane = $("mobileTopPane");
+        if (!shell || !frame || !side) return;
+
+        const { w: vpW, h: vpH } = getRealViewport();
+        const isDesktop = vpW >= 720;
+
+        if (isDesktop) {
+          const panelW = 280;
+          const gap = 14;
+          const pad = 24;
+          const availH = Math.max(360, vpH - pad);
+          const availW = Math.max(280, vpW - panelW - gap - pad);
+          const boardSize = Math.floor(Math.min(availH, availW, 740));
+
+          frame.style.width = `${boardSize}px`;
+          frame.style.height = `${boardSize}px`;
+          side.style.height = `${boardSize}px`;
+        } else {
+          // 모바일 세로: visualViewport.height에서 오목판 외 모든 요소 높이 합을 빼고 정확히 맞춤
+          side.style.height = "";
+          const style = window.getComputedStyle(shell);
+          const padTop = parseFloat(style.paddingTop) || 5;
+          const padBottom = parseFloat(style.paddingBottom) || 6;
+          const padLeft = parseFloat(style.paddingLeft) || 8;
+          const padRight = parseFloat(style.paddingRight) || 8;
+          const gap = parseFloat(style.rowGap || style.gap) || 4;
+
+          const topH = topPane ? topPane.getBoundingClientRect().height : 0;
+          const sideH = side.getBoundingClientRect().height;
+          const nonBoardHeight = topH + sideH + padTop + padBottom + (gap * 2);
+          const safetyMargin = 2;
+
+          const shellWidth = shell.clientWidth - padLeft - padRight;
+          const availBoardW = Math.floor(shellWidth > 0 ? shellWidth : Math.min(vpW - 16, 524));
+          const availBoardH = Math.floor(vpH - nonBoardHeight - safetyMargin);
+          const boardSize = Math.max(230, Math.min(availBoardW, availBoardH));
+
+          frame.style.width = `${boardSize}px`;
+          frame.style.height = `${boardSize}px`;
+        }
+      }
+
+      function scheduleSyncLayout() {
+        syncLayout();
+        requestAnimationFrame(() => syncLayout());
+      }
+
+      /* =========================================================
+         3. 최대화 (Fullscreen API + 몰입 폴백)
+         ========================================================= */
+      function updateMaximizeButtons() {
+        const fsActive = !!(document.fullscreenElement || document.webkitFullscreenElement);
+        const active = isMaximized || fsActive;
+        ["btnMaxMob", "btnMaxPc"].forEach(id => {
+          const el = $(id);
+          if (!el) return;
+          el.classList.toggle("active-max", active);
+          el.textContent = active ? "⤡" : "⛶";
+          el.title = active ? "원래 크기로" : "최대화 / 전체화면";
+        });
+      }
+
+      function toggleMaximize() {
+        const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+        if (fsEl || isMaximized) {
+          isMaximized = false;
+          try {
+            if (document.exitFullscreen && document.fullscreenElement) {
+              document.exitFullscreen().catch(() => {});
+            } else if (document.webkitExitFullscreen && document.webkitFullscreenElement) {
+              document.webkitExitFullscreen();
+            }
+          } catch (e) {}
+          updateMaximizeButtons();
+          scheduleSyncLayout();
+          showToast("기본 화면으로 돌아왔어요");
+          return;
+        }
+
+        isMaximized = true;
+        try {
+          const docEl = document.documentElement;
+          if (docEl.requestFullscreen) {
+            docEl.requestFullscreen().catch(() => {});
+          } else if (docEl.webkitRequestFullscreen) {
+            docEl.webkitRequestFullscreen();
+          }
+        } catch (e) {}
+        updateMaximizeButtons();
+        scheduleSyncLayout();
+        showToast("전체화면 모드 적용!");
+      }
+
+      /* =========================================================
+         4. Web Audio API 오프라인 합성 효과음
+         ========================================================= */
+      let audioCtx = null;
+      function getAudioCtx() {
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (audioCtx && audioCtx.state === "suspended") {
+            audioCtx.resume().catch(() => {});
+          }
+          return audioCtx;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function playSound(type) {
+        if (!state.soundOn) return;
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        try {
+          if (type === "stone") {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(520, now);
+            osc.frequency.exponentialRampToValueAtTime(110, now + 0.045);
+            gain.gain.setValueAtTime(0.4, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.065);
+          } else if (type === "preview") {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(640, now);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.045);
+          } else if (type === "buzz") {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(170, now);
+            osc.frequency.linearRampToValueAtTime(130, now + 0.16);
+            gain.gain.setValueAtTime(0.16, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.2);
+          } else if (type === "danger") {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(780, now);
+            gain.gain.setValueAtTime(0.14, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.13);
+          } else if (type === "hint") {
+            [660, 880].forEach((f, i) => {
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = "sine";
+              osc.frequency.setValueAtTime(f, now + i * 0.07);
+              gain.gain.setValueAtTime(0.18, now + i * 0.07);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.15);
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(now + i * 0.07);
+              osc.stop(now + i * 0.07 + 0.17);
+            });
+          } else if (type === "undo") {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(420, now);
+            osc.frequency.exponentialRampToValueAtTime(240, now + 0.09);
+            gain.gain.setValueAtTime(0.16, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.12);
+          } else if (type === "tick") {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(880, now);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.05);
+          } else if (type === "nudge") {
+            [587.33, 783.99].forEach((f, i) => {
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = "sine";
+              osc.frequency.setValueAtTime(f, now + i * 0.12);
+              gain.gain.setValueAtTime(0.18, now + i * 0.12);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.24);
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(now + i * 0.12);
+              osc.stop(now + i * 0.12 + 0.26);
+            });
+          } else if (type === "win") {
+            [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = "triangle";
+              osc.frequency.setValueAtTime(f, now + i * 0.11);
+              gain.gain.setValueAtTime(0.26, now + i * 0.11);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.34);
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(now + i * 0.11);
+              osc.stop(now + i * 0.11 + 0.36);
+            });
+          }
+        } catch (e) {}
+      }
+
+      /* =========================================================
+         5. 오목 핵심 규칙 엔진 (5목 판정 + 정밀 흑 3-3 금수 판정)
+         ========================================================= */
+      function createEmptyBoard(n) {
+        return Array.from({ length: n }, () => Array(n).fill(EMPTY));
+      }
+
+      function inBounds(r, c, n = state.size) {
+        return r >= 0 && r < n && c >= 0 && c < n;
+      }
+
+      function getWinningLine(board, r, c, color) {
+        const n = board.length;
+        for (const [dr, dc] of DIRS) {
+          const cells = [{ r, c }];
+          let nr = r + dr, nc = c + dc;
+          while (inBounds(nr, nc, n) && board[nr][nc] === color) {
+            cells.push({ r: nr, c: nc });
+            nr += dr; nc += dc;
+          }
+          nr = r - dr; nc = c - dc;
+          while (inBounds(nr, nc, n) && board[nr][nc] === color) {
+            cells.unshift({ r: nr, c: nc });
+            nr -= dr; nc -= dc;
+          }
+          if (cells.length >= 5) return cells;
+        }
+        return null;
+      }
+
+      function hasOpenFourOnAxis(board, r, c, dr, dc, color) {
+        const n = board.length;
+        let count = 1;
+        let f = 1;
+        while (inBounds(r + dr * f, c + dc * f, n) && board[r + dr * f][c + dc * f] === color) {
+          count++; f++;
+        }
+        let b = 1;
+        while (inBounds(r - dr * b, c - dc * b, n) && board[r - dr * b][c - dc * b] === color) {
+          count++; b++;
+        }
+        if (count !== 4) return false;
+
+        const r1 = r + dr * f, c1 = c + dc * f;
+        const r2 = r - dr * b, c2 = c - dc * b;
+        if (!inBounds(r1, c1, n) || !inBounds(r2, c2, n)) return false;
+        return board[r1][c1] === EMPTY && board[r2][c2] === EMPTY;
+      }
+
+      function makesFourOnAxis(board, r, c, dr, dc, color) {
+        const n = board.length;
+        for (let step = -4; step <= 4; step++) {
+          const er = r + dr * step;
+          const ec = c + dc * step;
+          if (!inBounds(er, ec, n) || board[er][ec] !== EMPTY) continue;
+          board[er][ec] = color;
+          let cnt = 1;
+          let k = 1;
+          while (inBounds(er + dr * k, ec + dc * k, n) && board[er + dr * k][ec + dc * k] === color) { cnt++; k++; }
+          k = 1;
+          while (inBounds(er - dr * k, ec - dc * k, n) && board[er - dr * k][ec - dc * k] === color) { cnt++; k++; }
+          board[er][ec] = EMPTY;
+          if (cnt >= 5) return true;
+        }
+        return false;
+      }
+
+      function isOpenThreeOnAxis(board, r, c, dr, dc, color) {
+        const n = board.length;
+        if (makesFourOnAxis(board, r, c, dr, dc, color)) return false;
+        for (let step = -3; step <= 3; step++) {
+          if (step === 0) continue;
+          const er = r + dr * step;
+          const ec = c + dc * step;
+          if (!inBounds(er, ec, n) || board[er][ec] !== EMPTY) continue;
+          board[er][ec] = color;
+          const openFour = hasOpenFourOnAxis(board, r, c, dr, dc, color);
+          board[er][ec] = EMPTY;
+          if (openFour) return true;
+        }
+        return false;
+      }
+
+      // 흑돌 3-3 금수 판별 (5목 동시 완성 및 4-3은 허용)
+      function isForbiddenDoubleThree(board, r, c) {
+        if (board[r][c] !== EMPTY) return false;
+        board[r][c] = BLACK;
+        if (getWinningLine(board, r, c, BLACK)) {
+          board[r][c] = EMPTY;
+          return false;
+        }
+        let openThreeCount = 0;
+        for (const [dr, dc] of DIRS) {
+          if (isOpenThreeOnAxis(board, r, c, dr, dc, BLACK)) {
+            openThreeCount++;
+            if (openThreeCount >= 2) break;
+          }
+        }
+        board[r][c] = EMPTY;
+        return openThreeCount >= 2;
+      }
+
+      function computeForbiddenSpots(board) {
+        const n = board.length;
+        const list = [];
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (board[r][c] === EMPTY && isForbiddenDoubleThree(board, r, c)) {
+              list.push({ r, c });
+            }
+          }
+        }
+        return list;
+      }
+
+      function computeDangerSpots(board, myColor) {
+        const n = board.length;
+        const enemy = myColor === BLACK ? WHITE : BLACK;
+        const urgentWin = [];
+        const urgentOpen4 = [];
+
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (board[r][c] !== EMPTY) continue;
+            board[r][c] = enemy;
+            if (getWinningLine(board, r, c, enemy)) {
+              urgentWin.push({ r, c });
+            } else {
+              let makesOpen4 = false;
+              for (const [dr, dc] of DIRS) {
+                if (hasOpenFourOnAxis(board, r, c, dr, dc, enemy)) {
+                  makesOpen4 = true;
+                  break;
+                }
+              }
+              if (makesOpen4) urgentOpen4.push({ r, c });
+            }
+            board[r][c] = EMPTY;
+          }
+        }
+
+        const result = urgentWin.length > 0 ? urgentWin : urgentOpen4;
+        if (myColor === BLACK) {
+          return result.filter(p => !isForbiddenDoubleThree(board, p.r, p.c));
+        }
+        return result;
+      }
+
+      /* =========================================================
+         6. AI 엔진 (🐥 쉬움 / 🐰 중간 / 🦊 어려움)
+         ========================================================= */
+      function getCandidateMoves(board, color) {
+        const n = board.length;
+        const candidates = [];
+        let hasStone = false;
+
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (board[r][c] !== EMPTY) { hasStone = true; break; }
+          }
+          if (hasStone) break;
+        }
+
+        if (!hasStone) {
+          const mid = Math.floor(n / 2);
+          return [{ r: mid, c: mid }];
+        }
+
+        const visited = Array.from({ length: n }, () => Array(n).fill(false));
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (board[r][c] === EMPTY) continue;
+            for (let dr = -2; dr <= 2; dr++) {
+              for (let dc = -2; dc <= 2; dc++) {
+                const nr = r + dr, nc = c + dc;
+                if (!inBounds(nr, nc, n) || visited[nr][nc] || board[nr][nc] !== EMPTY) continue;
+                visited[nr][nc] = true;
+                if (color === BLACK && isForbiddenDoubleThree(board, nr, nc)) continue;
+                candidates.push({ r: nr, c: nc });
+              }
+            }
+          }
+        }
+        return candidates;
+      }
+
+      function evaluatePoint(board, r, c, color) {
+        const n = board.length;
+        let total = 0;
+        let openThrees = 0;
+        let fours = 0;
+
+        board[r][c] = color;
+        for (const [dr, dc] of DIRS) {
+          let cnt = 1;
+          let openEnds = 0;
+
+          let f = 1;
+          while (inBounds(r + dr * f, c + dc * f, n) && board[r + dr * f][c + dc * f] === color) {
+            cnt++; f++;
+          }
+          if (inBounds(r + dr * f, c + dc * f, n) && board[r + dr * f][c + dc * f] === EMPTY) openEnds++;
+
+          let b = 1;
+          while (inBounds(r - dr * b, c - dc * b, n) && board[r - dr * b][c - dc * b] === color) {
+            cnt++; b++;
+          }
+          if (inBounds(r - dr * b, c - dc * b, n) && board[r - dr * b][c - dc * b] === EMPTY) openEnds++;
+
+          if (cnt >= 5) {
+            total += 1000000;
+          } else if (cnt === 4) {
+            if (openEnds === 2) { total += 120000; fours++; }
+            else if (openEnds === 1) { total += 16000; fours++; }
+          } else if (cnt === 3) {
+            if (openEnds === 2) { total += 14000; openThrees++; }
+            else if (openEnds === 1) total += 1200;
+          } else if (cnt === 2) {
+            if (openEnds === 2) total += 900;
+            else if (openEnds === 1) total += 150;
+          } else if (cnt === 1 && openEnds === 2) {
+            total += 30;
+          }
+        }
+        board[r][c] = EMPTY;
+
+        if (fours >= 2) total += 80000;
+        if (fours >= 1 && openThrees >= 1) total += 75000;
+        if (openThrees >= 2 && color === WHITE) total += 45000;
+
+        const mid = (n - 1) / 2;
+        const dist = Math.abs(r - mid) + Math.abs(c - mid);
+        total += Math.max(0, 20 - dist * 2);
+
+        return total;
+      }
+
+      function scoreMoveHeuristic(board, r, c, aiColor) {
+        const enemy = aiColor === BLACK ? WHITE : BLACK;
+        const atk = evaluatePoint(board, r, c, aiColor);
+        const def = evaluatePoint(board, r, c, enemy);
+        return atk * 1.05 + def * 0.98;
+      }
+
+      function findBestMove(board, aiColor, diff) {
+        const candidates = getCandidateMoves(board, aiColor);
+        if (candidates.length === 0) return null;
+
+        const enemy = aiColor === BLACK ? WHITE : BLACK;
+
+        // 1) 즉시 승리
+        for (const m of candidates) {
+          board[m.r][m.c] = aiColor;
+          const win = !!getWinningLine(board, m.r, m.c, aiColor);
+          board[m.r][m.c] = EMPTY;
+          if (win) return m;
+        }
+
+        // 2) 상대 즉시 승리 방어
+        const urgentBlocks = [];
+        for (const m of candidates) {
+          board[m.r][m.c] = enemy;
+          const enemyWin = !!getWinningLine(board, m.r, m.c, enemy);
+          board[m.r][m.c] = EMPTY;
+          if (enemyWin) urgentBlocks.push(m);
+        }
+        if (urgentBlocks.length > 0) {
+          if (diff !== "easy" || Math.random() < 0.65) {
+            return urgentBlocks[0];
+          }
+        }
+
+        const scored = candidates.map(m => ({
+          r: m.r,
+          c: m.c,
+          score: scoreMoveHeuristic(board, m.r, m.c, aiColor)
+        }));
+        scored.sort((a, b) => b.score - a.score);
+
+        if (diff === "easy") {
+          const pool = Math.min(scored.length, 4);
+          return scored[Math.floor(Math.random() * pool)];
+        }
+
+        if (diff === "medium") {
+          if (scored.length >= 2 && scored[0].score < 12000 && Math.random() < 0.25) {
+            return scored[1];
+          }
+          return scored[0];
+        }
+
+        // 🦊 어려움: 2수 앞 수읽기
+        const topK = scored.slice(0, Math.min(8, scored.length));
+        let bestMove = topK[0];
+        let bestVal = -Infinity;
+
+        for (const m of topK) {
+          board[m.r][m.c] = aiColor;
+          const oppCands = getCandidateMoves(board, enemy);
+          let oppBest = 0;
+          for (let i = 0; i < oppCands.length; i++) {
+            const om = oppCands[i];
+            const ov = evaluatePoint(board, om.r, om.c, enemy);
+            if (ov > oppBest) oppBest = ov;
+          }
+          board[m.r][m.c] = EMPTY;
+
+          const val = m.score - oppBest * 0.85;
+          if (val > bestVal) {
+            bestVal = val;
+            bestMove = m;
+          }
+        }
+        return bestMove;
+      }
+
+      /* =========================================================
+         7. SVG 오목판 & 돌 & 보조 마커 렌더링
+         ========================================================= */
+      function getBoardMetrics() {
+        const n = state.size;
+        const pad = n === 9 ? 46 : n === 13 ? 38 : 34;
+        const span = 600 - pad * 2;
+        const step = span / (n - 1);
+        return { n, pad, step };
+      }
+
+      function renderBoard() {
+        const svg = $("boardSvg");
+        if (!svg) return;
+        const ns = "http://www.w3.org/2000/svg";
+        const { n, pad, step } = getBoardMetrics();
+        const gx = (c) => pad + c * step;
+        const gy = (r) => pad + r * step;
+
+        svg.innerHTML = "";
+
+        const add = (parent, tag, attrs) => {
+          const el = document.createElementNS(ns, tag);
+          for (const [k, v] of Object.entries(attrs)) {
+            el.setAttribute(k, String(v));
+          }
+          parent.appendChild(el);
+          return el;
+        };
+
+        const defs = add(svg, "defs", {});
+
+        const gradB = add(defs, "radialGradient", { id: "gradBlack", cx: "32%", cy: "28%", r: "68%" });
+        add(gradB, "stop", { offset: "0%", "stop-color": "#64748b" });
+        add(gradB, "stop", { offset: "35%", "stop-color": "#1e293b" });
+        add(gradB, "stop", { offset: "100%", "stop-color": "#020617" });
+
+        const gradW = add(defs, "radialGradient", { id: "gradWhite", cx: "32%", cy: "28%", r: "70%" });
+        add(gradW, "stop", { offset: "0%", "stop-color": "#ffffff" });
+        add(gradW, "stop", { offset: "65%", "stop-color": "#f1f5f9" });
+        add(gradW, "stop", { offset: "100%", "stop-color": "#cbd5e1" });
+
+        const filter = add(defs, "filter", { id: "stoneShadow", x: "-20%", y: "-20%", width: "145%", height: "145%" });
+        add(filter, "feDropShadow", { dx: "1.5", dy: "2.5", stdDeviation: "2", "flood-color": "#2d1a0a", "flood-opacity": "0.42" });
+
+        // 격자선
+        const gridG = add(svg, "g", {});
+        for (let i = 0; i < n; i++) {
+          const isOuter = (i === 0 || i === n - 1);
+          const sw = isOuter ? 2.4 : 1.4;
+          add(gridG, "line", { x1: gx(0), y1: gy(i), x2: gx(n - 1), y2: gy(i), stroke: "#3d2614", "stroke-width": sw, "stroke-linecap": "square" });
+          add(gridG, "line", { x1: gx(i), y1: gy(0), x2: gx(i), y2: gy(n - 1), stroke: "#3d2614", "stroke-width": sw, "stroke-linecap": "square" });
+        }
+
+        // 화점 (천원 + 4귀)
+        const stars = STAR_POINTS[n] || [];
+        stars.forEach(([r, c]) => {
+          add(gridG, "circle", { cx: gx(c), cy: gy(r), r: n === 9 ? 5 : 4.2, fill: "#3d2614" });
+        });
+
+        // 3-3 금수 표시
+        const markerG = add(svg, "g", {});
+        if (!state.gameOver && state.turn === BLACK && state.showThreeThree) {
+          const xSize = step * 0.24;
+          for (const f of forbiddenSpots) {
+            const cx = gx(f.c), cy = gy(f.r);
+            add(markerG, "line", { x1: cx - xSize, y1: cy - xSize, x2: cx + xSize, y2: cy + xSize, stroke: "#dc2626", "stroke-width": 2.8, "stroke-linecap": "round", opacity: "0.78" });
+            add(markerG, "line", { x1: cx + xSize, y1: cy - xSize, x2: cx - xSize, y2: cy + xSize, stroke: "#dc2626", "stroke-width": 2.8, "stroke-linecap": "round", opacity: "0.78" });
+          }
+        }
+
+        // 3-3 금수 클릭 시 흔들리는 X 강조
+        if (forbiddenFlash) {
+          const cx = gx(forbiddenFlash.c), cy = gy(forbiddenFlash.r);
+          const xSize = step * 0.34;
+          const flashG = add(markerG, "g", { class: "svg-shake" });
+          add(flashG, "circle", { cx, cy, r: step * 0.42, fill: "rgba(220,38,38,0.22)", stroke: "#dc2626", "stroke-width": 2.5 });
+          add(flashG, "line", { x1: cx - xSize, y1: cy - xSize, x2: cx + xSize, y2: cy + xSize, stroke: "#dc2626", "stroke-width": 4, "stroke-linecap": "round" });
+          add(flashG, "line", { x1: cx + xSize, y1: cy - xSize, x2: cx - xSize, y2: cy + xSize, stroke: "#dc2626", "stroke-width": 4, "stroke-linecap": "round" });
+        }
+
+        // 위험 경보 (▲)
+        if (!state.gameOver && state.showDanger && dangerSpots.length > 0) {
+          const isHumanTurn = state.mode === "pvp" || state.turn === state.playerColor;
+          if (isHumanTurn) {
+            const rTri = step * 0.3;
+            for (const d of dangerSpots) {
+              const cx = gx(d.c), cy = gy(d.r);
+              const pts = `${cx},${cy - rTri} ${cx - rTri * 0.95},${cy + rTri * 0.8} ${cx + rTri * 0.95},${cy + rTri * 0.8}`;
+              add(markerG, "polygon", {
+                points: pts,
+                fill: "#ef4444",
+                stroke: "#ffffff",
+                "stroke-width": 2,
+                class: "svg-pulse"
+              });
+            }
+          }
+        }
+
+        // AI 추천 수 (★)
+        if (!state.gameOver && hintPos && state.board[hintPos.r][hintPos.c] === EMPTY) {
+          const cx = gx(hintPos.c), cy = gy(hintPos.r);
+          add(markerG, "circle", { cx, cy, r: step * 0.36, fill: "#eab308", stroke: "#fff", "stroke-width": 2.5, class: "svg-pulse" });
+          const starTxt = add(markerG, "text", {
+            x: cx, y: cy + step * 0.14,
+            "text-anchor": "middle",
+            fill: "#ffffff",
+            "font-size": step * 0.42,
+            "font-weight": "900"
+          });
+          starTxt.textContent = "★";
+        }
+
+        // 바둑돌
+        const stoneG = add(svg, "g", {});
+        const stoneR = step * 0.44;
+        const lastMove = state.moves.length > 0 ? state.moves[state.moves.length - 1] : null;
+
+        state.moves.forEach((m, idx) => {
+          const cx = gx(m.c), cy = gy(m.r);
+          const isBlack = m.color === BLACK;
+
+          add(stoneG, "circle", {
+            cx, cy, r: stoneR,
+            fill: isBlack ? "url(#gradBlack)" : "url(#gradWhite)",
+            stroke: isBlack ? "#0f172a" : "#94a3b8",
+            "stroke-width": 1,
+            filter: "url(#stoneShadow)"
+          });
+
+          if (state.showNumbers) {
+            const num = add(stoneG, "text", {
+              x: cx,
+              y: cy + stoneR * 0.34,
+              "text-anchor": "middle",
+              fill: isBlack ? "#ffffff" : "#1e293b",
+              "font-size": stoneR * (idx + 1 >= 100 ? 0.72 : 0.88),
+              "font-weight": "800"
+            });
+            num.textContent = String(idx + 1);
+          } else if (lastMove && lastMove.r === m.r && lastMove.c === m.c) {
+            add(stoneG, "circle", {
+              cx, cy, r: stoneR * 0.24,
+              fill: "#ef4444",
+              stroke: "#ffffff",
+              "stroke-width": 1.5
+            });
+          }
+
+          if (state.showNumbers && lastMove && lastMove.r === m.r && lastMove.c === m.c) {
+            add(stoneG, "circle", {
+              cx, cy, r: stoneR + 1.5,
+              fill: "none",
+              stroke: "#ef4444",
+              "stroke-width": 2.2
+            });
+          }
+        });
+
+        // 2단계 착수 미리보기 돌
+        if (!state.gameOver && previewPos && state.board[previewPos.r][previewPos.c] === EMPTY) {
+          const cx = gx(previewPos.c), cy = gy(previewPos.r);
+          const isBlack = state.turn === BLACK;
+          add(stoneG, "circle", {
+            cx, cy, r: stoneR,
+            fill: isBlack ? "url(#gradBlack)" : "url(#gradWhite)",
+            opacity: "0.58",
+            stroke: "#16a34a",
+            "stroke-width": 2.5
+          });
+          add(stoneG, "circle", {
+            cx, cy, r: stoneR * 1.14,
+            fill: "none",
+            stroke: "#22c55e",
+            "stroke-width": 2.5,
+            "stroke-dasharray": "5 3",
+            class: "svg-pulse"
+          });
+        }
+
+        // 승리 5목 황금빛 연결선
+        if (state.winLine && state.winLine.length >= 5) {
+          const first = state.winLine[0];
+          const last = state.winLine[state.winLine.length - 1];
+          add(stoneG, "line", {
+            x1: gx(first.c), y1: gy(first.r),
+            x2: gx(last.c), y2: gy(last.r),
+            stroke: "#fde047",
+            "stroke-width": 8,
+            "stroke-linecap": "round",
+            class: "win-line-anim"
+          });
+          for (const p of state.winLine) {
+            add(stoneG, "circle", {
+              cx: gx(p.c), cy: gy(p.r), r: stoneR * 0.3,
+              fill: "#fde047",
+              stroke: "#b45309",
+              "stroke-width": 1.5
+            });
+          }
+        }
+
+        const bar = $("confirmPlaceBar");
+        if (bar) {
+          bar.classList.toggle("show", !!(previewPos && !state.gameOver && state.twoStepPlace));
+        }
+      }
+
+      /* =========================================================
+         8. 대시보드 UI 업데이트
+         ========================================================= */
+      function setTip(emoji, text) {
+        const av = $("tipAvatar");
+        const tx = $("tipText");
+        if (av) av.textContent = emoji;
+        if (tx) tx.textContent = text;
+      }
+
+      function showBoardFlash(text, mode = "normal") {
+        const el = $("boardFlash");
+        if (!el) return;
+        el.textContent = text;
+        el.className = "board-flash show";
+        if (mode === "nudge") el.classList.add("nudge");
+        if (mode === "win") el.classList.add("win");
+        clearTimeout(flashTimer);
+        flashTimer = setTimeout(() => el.classList.remove("show"), mode === "nudge" ? 2400 : 1500);
+      }
+
+      function updateDashboard() {
+        const isAi = state.mode === "ai";
+        const sizeStr = `${state.size}×${state.size}`;
+        ["mobSizePill", "pcSizePill"].forEach(id => { const el = $(id); if (el) el.textContent = sizeStr; });
+
+        const rBlack = isAi ? (state.playerColor === BLACK ? "나" : "봇") : "1P";
+        const rWhite = isAi ? (state.playerColor === WHITE ? "나" : "봇") : "2P";
+        ["mobRoleBlack", "pcRoleBlack"].forEach(id => { const el = $(id); if (el) el.textContent = rBlack; });
+        ["mobRoleWhite", "pcRoleWhite"].forEach(id => { const el = $(id); if (el) el.textContent = rWhite; });
+
+        const isBlackTurn = state.turn === BLACK;
+        ["mobCardBlack", "pcCardBlack"].forEach(id => { const el = $(id); if (el) el.classList.toggle("active-turn", isBlackTurn && !state.gameOver); });
+        ["mobCardWhite", "pcCardWhite"].forEach(id => { const el = $(id); if (el) el.classList.toggle("active-turn", !isBlackTurn && !state.gameOver); });
+
+        const hasDanger = !state.gameOver && state.showDanger && dangerSpots.length > 0 && (state.mode === "pvp" || state.turn === state.playerColor);
+        let bannerText = isBlackTurn ? "⚫ 흑돌 차례입니다" : "⚪ 백돌 차례입니다";
+        if (state.gameOver) {
+          bannerText = state.winner === BLACK ? "🏆 ⚫ 흑돌 승리!" : state.winner === WHITE ? "🏆 ⚪ 백돌 승리!" : "🤝 무승부!";
+        } else if (aiThinking) {
+          bannerText = "🤖 봇이 생각 중입니다...";
+        } else if (hasDanger) {
+          bannerText = "🚨 위험! 빨간 ▲ 자리를 막아주세요!";
+        }
+
+        ["mobTurnBanner", "pcTurnBanner"].forEach(id => {
+          const el = $(id);
+          if (!el) return;
+          el.textContent = bannerText;
+          el.classList.toggle("danger-alert", hasDanger && !state.gameOver);
+          el.classList.toggle("win-alert", state.gameOver);
+        });
+
+        const pcSum = $("pcModeSummary");
+        if (pcSum) {
+          const sideTxt = state.playerColor === BLACK ? "흑(나)" : "백(나)";
+          pcSum.textContent = isAi ? `🤖 봇 대전 · ${sizeStr} · ${sideTxt}` : `👥 2인 대전 · ${sizeStr}`;
+        }
+
+        [["pcDiffSwitcher", "pcPvpBanner"], ["mobDiffSwitcher", "mobPvpBanner"]].forEach(([swId, pvpId]) => {
+          const sw = $(swId), pvp = $(pvpId);
+          if (sw) {
+            sw.style.display = isAi ? "grid" : "none";
+            sw.querySelectorAll(".diff-btn").forEach(btn => {
+              btn.classList.toggle("active", btn.dataset.diff === state.aiDiff);
+            });
+          }
+          if (pvp) pvp.style.display = isAi ? "none" : "block";
+        });
+
+        const syncTog = (btnId, valId, on) => {
+          const b = $(btnId), v = $(valId);
+          if (b) b.classList.toggle("on", on);
+          if (v) v.textContent = on ? "ON" : "OFF";
+        };
+        syncTog("togDanger", "togDangerVal", state.showDanger);
+        syncTog("togThreeThree", "togThreeThreeVal", state.showThreeThree);
+        syncTog("togNumbers", "togNumbersVal", state.showNumbers);
+        syncTog("togTwoStep", "togTwoStepVal", state.twoStepPlace);
+
+        const sIcon = state.soundOn ? "🔊" : "🔇";
+        ["btnSoundMob", "btnSoundPc"].forEach(id => { const el = $(id); if (el) el.textContent = sIcon; });
+
+        const sm = $("statMoves"), sb = $("statBlackWins"), sw = $("statWhiteWins");
+        if (sm) sm.textContent = `${state.moves.length}수`;
+        if (sb) sb.textContent = `${state.blackWins}승`;
+        if (sw) sw.textContent = `${state.whiteWins}승`;
+      }
+
+      /* =========================================================
+         9. 60초 친절 타이머 (② 시간패 없는 알림 방식)
+         ========================================================= */
+      function isAnyModalOpen() {
+        return !!document.querySelector(".modal-backdrop.open") ||
+               ($("goodbyeScreen") && $("goodbyeScreen").classList.contains("open"));
+      }
+
+      function updateTimerUI() {
+        const valEl = $("timerVal");
+        const fillEl = $("timerFill");
+        const pauseBtn = $("btnTimerPause");
+        if (!valEl || !fillEl || !pauseBtn) return;
+
+        const limit = Number(state.timerLimit) || 0;
+        valEl.className = "timer-val";
+        fillEl.className = "timer-fill";
+
+        if (limit <= 0) {
+          valEl.textContent = "∞ 무제한";
+          valEl.classList.add("paused");
+          fillEl.style.width = "100%";
+          fillEl.classList.add("paused");
+          pauseBtn.style.display = "none";
+          return;
+        }
+
+        pauseBtn.style.display = "inline-flex";
+        pauseBtn.classList.toggle("is-paused", timerPaused);
+        pauseBtn.textContent = timerPaused ? "▶" : "⏸";
+
+        if (state.gameOver) {
+          valEl.textContent = "대국 종료";
+          valEl.classList.add("paused");
+          fillEl.style.width = "0%";
+          fillEl.classList.add("paused");
+          return;
+        }
+
+        if (aiThinking) {
+          valEl.textContent = "🤖 봇 생각 중";
+          valEl.classList.add("paused");
+          fillEl.style.width = "100%";
+          fillEl.classList.add("paused");
+          return;
+        }
+
+        const pct = Math.max(0, Math.min(100, (timerRemaining / limit) * 100));
+        fillEl.style.width = `${pct}%`;
+
+        if (timerPaused) {
+          valEl.textContent = `⏸ ${timerRemaining}초`;
+          valEl.classList.add("paused");
+          fillEl.classList.add("paused");
+          return;
+        }
+
+        valEl.textContent = `${timerRemaining}초`;
+
+        if (timerRemaining <= 0) {
+          valEl.textContent = "⏰ 어서 둬요!";
+          valEl.classList.add("red");
+          fillEl.classList.add("red");
+        } else if (timerRemaining <= 5) {
+          valEl.classList.add("red");
+          fillEl.classList.add("red");
+        } else if (timerRemaining <= Math.floor(limit / 3)) {
+          valEl.classList.add("amber");
+          fillEl.classList.add("amber");
+        }
+      }
+
+      function resetTurnTimer() {
+        timerRemaining = Number(state.timerLimit) || 0;
+        timerNotified = false;
+        timerPaused = false;
+        updateTimerUI();
+      }
+
+      function toggleTimerPause() {
+        if ((Number(state.timerLimit) || 0) <= 0 || state.gameOver) return;
+        timerPaused = !timerPaused;
+        updateTimerUI();
+        showToast(timerPaused ? "타이머를 잠시 멈췄어요" : "타이머를 다시 시작했어요");
+      }
+
+      function tickTimer() {
+        const limit = Number(state.timerLimit) || 0;
+        if (limit <= 0 || state.gameOver || aiThinking || timerPaused || isAnyModalOpen()) {
+          updateTimerUI();
+          return;
+        }
+
+        if (timerRemaining > 0) {
+          timerRemaining -= 1;
+          if (timerRemaining > 0 && timerRemaining <= 5) playSound("tick");
+          if (timerRemaining === 0 && !timerNotified) {
+            timerNotified = true;
+            playSound("nudge");
+            showBoardFlash("⏰ 어서 둬 볼까요?", "nudge");
+            setTip("⏰", "시간이 다 되었어요! 어서 둬 볼까요?");
+          }
+        }
+        updateTimerUI();
+      }
+
+      function startTimerLoop() {
+        if (timerInterval) clearInterval(timerInterval);
+        timerInterval = setInterval(tickTimer, 1000);
+      }
+
+      /* =========================================================
+         10. 착수 & 게임 진행 로직
+         ========================================================= */
+      function refreshHelpers() {
+        if (state.gameOver) {
+          forbiddenSpots = [];
+          dangerSpots = [];
+          return;
+        }
+        forbiddenSpots = state.turn === BLACK ? computeForbiddenSpots(state.board) : [];
+        dangerSpots = computeDangerSpots(state.board, state.turn);
+      }
+
+      function handleBoardClick(e) {
+        if (state.gameOver || aiThinking) return;
+        if (state.mode === "ai" && state.turn !== state.playerColor) return;
+
+        const svg = $("boardSvg");
+        const rect = svg.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * 600;
+        const y = ((e.clientY - rect.top) / rect.height) * 600;
+
+        const { n, pad, step } = getBoardMetrics();
+        const c = Math.round((x - pad) / step);
+        const r = Math.round((y - pad) / step);
+        if (!inBounds(r, c, n)) return;
+        if (state.board[r][c] !== EMPTY) return;
+
+        // 흑돌 3-3 금수 체크
+        if (state.turn === BLACK && isForbiddenDoubleThree(state.board, r, c)) {
+          playSound("buzz");
+          forbiddenFlash = { r, c };
+          previewPos = null;
+          setTip("🚫", "여기는 3-3(쌍삼) 자리라서 흑돌을 둘 수 없어요!");
+          renderBoard();
+          setTimeout(() => {
+            forbiddenFlash = null;
+            renderBoard();
+          }, 950);
+          return;
+        }
+
+        // 2단계 착수 모드
+        if (state.twoStepPlace) {
+          if (previewPos && previewPos.r === r && previewPos.c === c) {
+            previewPos = null;
+            placeStone(r, c);
+          } else {
+            previewPos = { r, c };
+            playSound("preview");
+            setTip("👆", "같은 자리를 한 번 더 누르거나 '여기에 두기'를 누르세요!");
+            renderBoard();
+          }
+          return;
+        }
+
+        placeStone(r, c);
+      }
+
+      function placeStone(r, c) {
+        const color = state.turn;
+        state.board[r][c] = color;
+        state.moves.push({ r, c, color });
+        previewPos = null;
+        hintPos = null;
+        forbiddenFlash = null;
+        playSound("stone");
+
+        const winLine = getWinningLine(state.board, r, c, color);
+        if (winLine) {
+          state.gameOver = true;
+          state.winner = color;
+          state.winLine = winLine;
+          if (color === BLACK) state.blackWins++;
+          else state.whiteWins++;
+
+          refreshHelpers();
+          renderBoard();
+          updateDashboard();
+          updateTimerUI();
+          saveGame();
+
+          playSound("win");
+          startConfetti();
+          const winName = color === BLACK ? "⚫ 흑돌" : "⚪ 백돌";
+          showBoardFlash(`${winName} 오목 승리!`, "win");
+          setTip("🏆", `${winName}이 멋진 5목을 완성했어요!`);
+          showResultModal("🏆", `${winName} 승리!`, `총 ${state.moves.length}수 만에 5목을 완성했어요!`);
+          return;
+        }
+
+        if (state.moves.length >= state.size * state.size) {
+          state.gameOver = true;
+          state.winner = 3;
+          refreshHelpers();
+          renderBoard();
+          updateDashboard();
+          updateTimerUI();
+          saveGame();
+          setTip("🤝", "모든 칸이 가득 찼어요! 팽팽한 무승부예요!");
+          showResultModal("🤝", "무승부!", "바둑판이 가득 차서 무승부로 끝났어요!");
+          return;
+        }
+
+        state.turn = color === BLACK ? WHITE : BLACK;
+        refreshHelpers();
+
+        const isHumanTurn = state.mode === "pvp" || state.turn === state.playerColor;
+        if (isHumanTurn) {
+          if (state.showDanger && dangerSpots.length > 0) {
+            playSound("danger");
+            setTip("🚨", "조심해요! 빨간 ▲ 자리를 막지 않으면 위험해요!");
+          } else {
+            const tName = state.turn === BLACK ? "흑돌(⚫)" : "백돌(⚪)";
+            setTip("🐥", `${tName} 차례예요! 5개를 나란히 이어보세요.`);
+          }
+        }
+
+        renderBoard();
+        updateDashboard();
+        resetTurnTimer();
+        saveGame();
+
+        if (!state.gameOver && state.mode === "ai" && state.turn !== state.playerColor) {
+          triggerBotTurn();
+        }
+      }
+
+      function triggerBotTurn() {
+        aiThinking = true;
+        updateDashboard();
+        updateTimerUI();
+        clearTimeout(aiTimer);
+        aiTimer = setTimeout(() => {
+          if (state.gameOver) { aiThinking = false; return; }
+          const move = findBestMove(state.board, state.turn, state.aiDiff);
+          aiThinking = false;
+          if (move) placeStone(move.r, move.c);
+        }, 320);
+      }
+
+      /* =========================================================
+         11. 버튼 액션 (추천 수, 무르기, 새 게임)
+         ========================================================= */
+      function handleHint() {
+        if (state.gameOver || aiThinking) return;
+        if (state.mode === "ai" && state.turn !== state.playerColor) return;
+        const best = findBestMove(state.board, state.turn, "medium");
+        if (!best) return;
+        hintPos = { r: best.r, c: best.c };
+        playSound("hint");
+        setTip("⭐", "별(★) 자리에 두면 아주 좋아요! 공격과 수비를 노려보세요.");
+        renderBoard();
+      }
+
+      function handleUndo() {
+        if (aiThinking) {
+          clearTimeout(aiTimer);
+          aiThinking = false;
+        }
+        if (state.moves.length === 0) {
+          showToast("더 이상 무를 수가 없어요.");
+          return;
+        }
+
+        const steps = (state.mode === "ai" && state.turn === state.playerColor && state.moves.length >= 2) ? 2 : 1;
+        for (let i = 0; i < steps; i++) {
+          const last = state.moves.pop();
+          if (last) {
+            state.board[last.r][last.c] = EMPTY;
+            state.turn = last.color;
+          }
+        }
+
+        state.gameOver = false;
+        state.winner = 0;
+        state.winLine = null;
+        previewPos = null;
+        hintPos = null;
+        forbiddenFlash = null;
+
+        playSound("undo");
+        refreshHelpers();
+        setTip("↩️", "한 수 물렀어요! 다시 천천히 생각해 보세요.");
+        renderBoard();
+        updateDashboard();
+        resetTurnTimer();
+        saveGame();
+      }
+
+      function showToast(msg) {
+        const el = $("toast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove("show"), 2000);
+      }
+
+      function showResultModal(emoji, title, desc) {
+        $("resultEmoji").textContent = emoji;
+        $("resultTitle").textContent = title;
+        $("resultDesc").textContent = desc;
+        $("resultModal").classList.add("open");
+      }
+
+      function closeAllModals() {
+        let closed = false;
+        document.querySelectorAll(".modal-backdrop.open").forEach(m => {
+          m.classList.remove("open");
+          closed = true;
+        });
+        return closed;
+      }
+
+      function openSettingsModal() {
+        pendingConfig = {
+          size: String(state.size),
+          mode: state.mode,
+          playerColor: String(state.playerColor),
+          aiDiff: state.aiDiff,
+          timerLimit: String(state.timerLimit ?? 60)
+        };
+        const syncSeg = (id, val) => {
+          const box = $(id);
+          if (!box) return;
+          box.querySelectorAll(".seg-btn").forEach(b => b.classList.toggle("active", b.dataset.val === val));
+        };
+        syncSeg("segSize", pendingConfig.size);
+        syncSeg("segMode", pendingConfig.mode);
+        syncSeg("segColor", pendingConfig.playerColor);
+        syncSeg("segDiff", pendingConfig.aiDiff);
+        syncSeg("segTimer", pendingConfig.timerLimit);
+        $("aiConfigArea").style.display = pendingConfig.mode === "ai" ? "flex" : "none";
+        $("settingsModal").classList.add("open");
+      }
+
+      function openNewGameFlow() {
+        if (state.moves.length > 0 && !state.gameOver) {
+          $("confirmModal").classList.add("open");
+        } else {
+          openSettingsModal();
+        }
+      }
+
+      function startNewGame(cfg) {
+        clearTimeout(aiTimer);
+        aiThinking = false;
+        state.size = Number(cfg.size) || 13;
+        state.mode = cfg.mode || "ai";
+        state.playerColor = Number(cfg.playerColor) || BLACK;
+        state.aiDiff = cfg.aiDiff || "easy";
+        state.timerLimit = Number(cfg.timerLimit ?? 60);
+
+        state.board = createEmptyBoard(state.size);
+        state.moves = [];
+        state.turn = BLACK;
+        state.gameOver = false;
+        state.winner = 0;
+        state.winLine = null;
+        previewPos = null;
+        hintPos = null;
+        forbiddenFlash = null;
+
+        closeAllModals();
+        refreshHelpers();
+
+        if (state.mode === "ai" && state.playerColor === WHITE) {
+          setTip("🤖", "백돌(⚪) 선택! 봇(흑돌)이 먼저 천원에 돌을 놓습니다.");
+        } else {
+          setTip("🐥", `새 ${state.size}×${state.size} 오목 시작! 흑돌부터 5개를 이어보세요.`);
+        }
+
+        renderBoard();
+        updateDashboard();
+        resetTurnTimer();
+        scheduleSyncLayout();
+        saveGame();
+
+        if (state.mode === "ai" && state.playerColor === WHITE) {
+          triggerBotTurn();
+        }
+      }
+
+      /* =========================================================
+         12. 저장 / 복원 & 폭죽 애니메이션 & 뒤로가기 가드
+         ========================================================= */
+      function saveGame() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            size: state.size,
+            board: state.board,
+            moves: state.moves,
+            turn: state.turn,
+            mode: state.mode,
+            playerColor: state.playerColor,
+            aiDiff: state.aiDiff,
+            showDanger: state.showDanger,
+            showThreeThree: state.showThreeThree,
+            showNumbers: state.showNumbers,
+            twoStepPlace: state.twoStepPlace,
+            soundOn: state.soundOn,
+            timerLimit: state.timerLimit,
+            blackWins: state.blackWins,
+            whiteWins: state.whiteWins,
+            gameOver: state.gameOver,
+            winner: state.winner,
+            winLine: state.winLine
+          }));
+        } catch (e) {}
+      }
+
+      function loadGame() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return false;
+          const saved = JSON.parse(raw);
+          if (!saved || !Array.isArray(saved.board) || saved.board.length !== saved.size) return false;
+          Object.assign(state, saved);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function startConfetti() {
+        const canvas = $("confettiCanvas");
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const colors = ["#ef4444", "#f59e0b", "#10b981", "#3b82f6", "#a855f7", "#ec4899"];
+        const pieces = Array.from({ length: 95 }, () => ({
+          x: Math.random() * canvas.width,
+          y: -20 - Math.random() * 200,
+          w: 7 + Math.random() * 6,
+          h: 5 + Math.random() * 5,
+          vx: (Math.random() - 0.5) * 4,
+          vy: 3 + Math.random() * 4,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.2,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        }));
+
+        let frames = 0;
+        function tick() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          for (const p of pieces) {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rot += p.vrot;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          }
+          frames++;
+          if (frames < 150) requestAnimationFrame(tick);
+          else ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+        requestAnimationFrame(tick);
+      }
+
+      function pushBackGuard() {
+        try {
+          history.pushState({ omokGuard: true }, "", location.href);
+        } catch (e) {}
+      }
+
+      function performSafeExit() {
+        allowExit = true;
+        saveGame();
+        $("exitModal").classList.remove("open");
+        try { if (navigator.app && navigator.app.exitApp) navigator.app.exitApp(); } catch (e) {}
+        try { if (window.Android && window.Android.exitApp) window.Android.exitApp(); } catch (e) {}
+        try { window.close(); } catch (e) {}
+        setTimeout(() => $("goodbyeScreen").classList.add("open"), 120);
+      }
+
+      function setupBackGuard() {
+        pushBackGuard();
+        window.addEventListener("popstate", () => {
+          if (allowExit) return;
+          pushBackGuard();
+          if ($("goodbyeScreen").classList.contains("open")) {
+            $("goodbyeScreen").classList.remove("open");
+            allowExit = false;
+            return;
+          }
+          const exitModal = $("exitModal");
+          if (!exitModal.classList.contains("open") && closeAllModals()) return;
+          exitModal.classList.add("open");
+        });
+      }
+
+      /* =========================================================
+         13. 이벤트 바인딩 & 초기화
+         ========================================================= */
+      function bindSeg(id, key) {
+        const container = $(id);
+        if (!container) return;
+        container.querySelectorAll(".seg-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            pendingConfig[key] = btn.dataset.val;
+            container.querySelectorAll(".seg-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            if (key === "mode") {
+              $("aiConfigArea").style.display = pendingConfig.mode === "ai" ? "flex" : "none";
+            }
+          });
+        });
+      }
+
+      function on(id, ev, fn) {
+        const el = $(id);
+        if (el) el.addEventListener(ev, fn);
+      }
+
+      function init() {
+        window.addEventListener("resize", scheduleSyncLayout);
+        window.addEventListener("orientationchange", scheduleSyncLayout);
+        if (window.visualViewport) {
+          window.visualViewport.addEventListener("resize", scheduleSyncLayout);
+        }
+        document.addEventListener("fullscreenchange", () => { updateMaximizeButtons(); scheduleSyncLayout(); });
+        document.addEventListener("webkitfullscreenchange", () => { updateMaximizeButtons(); scheduleSyncLayout(); });
+
+        on("boardSvg", "click", handleBoardClick);
+        on("btnConfirmPlace", "click", () => {
+          if (previewPos) {
+            const { r, c } = previewPos;
+            previewPos = null;
+            placeStone(r, c);
+          }
+        });
+        on("btnCancelPlace", "click", () => {
+          previewPos = null;
+          renderBoard();
+        });
+
+        on("btnMaxMob", "click", toggleMaximize);
+        on("btnMaxPc", "click", toggleMaximize);
+
+        document.querySelectorAll(".diff-switcher .diff-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const d = btn.dataset.diff;
+            if (!d || state.aiDiff === d) return;
+            state.aiDiff = d;
+            const labels = { easy: "🐥 쉬움", medium: "🐰 중간", hard: "🦊 어려움" };
+            updateDashboard();
+            saveGame();
+            showToast(`난이도를 ${labels[d]}으로 바꿨어요!`);
+          });
+        });
+
+        bindSeg("segSize", "size");
+        bindSeg("segMode", "mode");
+        bindSeg("segColor", "playerColor");
+        bindSeg("segDiff", "aiDiff");
+        bindSeg("segTimer", "timerLimit");
+
+        on("btnTimerPause", "click", toggleTimerPause);
+        on("btnSettingsMob", "click", openSettingsModal);
+        on("btnSettingsPc", "click", openSettingsModal);
+        on("btnQuickMode", "click", openSettingsModal);
+        on("btnNewGame", "click", openNewGameFlow);
+
+        on("btnCancelSettings", "click", () => $("settingsModal").classList.remove("open"));
+        on("btnStartNewGame", "click", () => startNewGame(pendingConfig));
+
+        on("btnConfirmNo", "click", () => $("confirmModal").classList.remove("open"));
+        on("btnConfirmYes", "click", () => {
+          $("confirmModal").classList.remove("open");
+          openSettingsModal();
+        });
+
+        on("btnExitStay", "click", () => {
+          $("exitModal").classList.remove("open");
+          allowExit = false;
+        });
+        on("btnExitLeave", "click", performSafeExit);
+        on("btnReturnFromGoodbye", "click", () => {
+          $("goodbyeScreen").classList.remove("open");
+          allowExit = false;
+          pushBackGuard();
+        });
+
+        on("btnCloseResult", "click", () => $("resultModal").classList.remove("open"));
+        on("btnPlayAgain", "click", () => {
+          $("resultModal").classList.remove("open");
+          openSettingsModal();
+        });
+
+        on("btnHint", "click", handleHint);
+        on("btnUndo", "click", handleUndo);
+
+        const toggleSound = () => {
+          state.soundOn = !state.soundOn;
+          updateDashboard();
+          saveGame();
+        };
+        on("btnSoundMob", "click", toggleSound);
+        on("btnSoundPc", "click", toggleSound);
+
+        on("togDanger", "click", () => {
+          state.showDanger = !state.showDanger;
+          updateDashboard();
+          renderBoard();
+          saveGame();
+        });
+        on("togThreeThree", "click", () => {
+          state.showThreeThree = !state.showThreeThree;
+          updateDashboard();
+          renderBoard();
+          saveGame();
+        });
+        on("togNumbers", "click", () => {
+          state.showNumbers = !state.showNumbers;
+          updateDashboard();
+          renderBoard();
+          saveGame();
+        });
+        on("togTwoStep", "click", () => {
+          state.twoStepPlace = !state.twoStepPlace;
+          previewPos = null;
+          updateDashboard();
+          renderBoard();
+          saveGame();
+          showToast(state.twoStepPlace ? "2단계 착수 ON (두 번 눌러 확정)" : "바로 착수 ON");
+        });
+
+        setupBackGuard();
+
+        if (!loadGame()) {
+          state.board = createEmptyBoard(state.size);
+        }
+        refreshHelpers();
+        renderBoard();
+        updateDashboard();
+        updateMaximizeButtons();
+        resetTurnTimer();
+        startTimerLoop();
+        scheduleSyncLayout();
+
+        if (!state.gameOver && state.mode === "ai" && state.turn !== state.playerColor) {
+          triggerBotTurn();
+        }
+      }
+
+      window.addEventListener("DOMContentLoaded", init);
+    })();
+  </script>
+
+  <script>
+    /* 입장 암호 잠금 (KOKOK 블로그 본문에 kokok 안내) */
+    (function () {
+      var LOCK_KEY = "kids_omok_lock_ok_v1";
+      var LOCK_PASSWORD = "kokok";
+
+      function lockScreen() { return document.getElementById("lockScreen"); }
+
+      function isUnlocked() {
+        try { return sessionStorage.getItem(LOCK_KEY) === "1"; }
+        catch (e) { return window.__lockOpen === true; }
+      }
+
+      function applyState(unlocked) {
+        window.__lockOpen = unlocked;
+        var el = lockScreen();
+        if (unlocked) {
+          document.documentElement.classList.add("unlocked");
+          if (el) el.classList.remove("open");
+          var err = document.getElementById("lock-error");
+          if (err) err.classList.add("is-hidden");
+        } else {
+          document.documentElement.classList.remove("unlocked");
+          if (el) el.classList.add("open");
+        }
+      }
+
+      function showLockError() {
+        var err = document.getElementById("lock-error");
+        if (err) {
+          err.classList.add("is-hidden");
+          void err.offsetWidth;
+          err.classList.remove("is-hidden");
+        }
+        var input = document.getElementById("lock-input");
+        if (input) { input.value = ""; input.focus(); }
+      }
+
+      function submitLock() {
+        var input = document.getElementById("lock-input");
+        var value = (input && typeof input.value === "string" ? input.value : "").trim().toLowerCase();
+        if (value === LOCK_PASSWORD) {
+          try { sessionStorage.setItem(LOCK_KEY, "1"); } catch (e) { window.__lockOpen = true; }
+          applyState(true);
+          return true;
+        }
+        showLockError();
+        return false;
+      }
+
+      function bindLock() {
+        var btn = document.getElementById("lockSubmit");
+        var input = document.getElementById("lock-input");
+        if (btn) btn.addEventListener("click", function (e) { e.preventDefault(); submitLock(); });
+        if (input) {
+          input.addEventListener("keydown", function (e) {
+            if (e.key === "Enter" || e.keyCode === 13) { e.preventDefault(); submitLock(); }
+          });
+          input.addEventListener("input", function () {
+            var err = document.getElementById("lock-error");
+            if (err) err.classList.add("is-hidden");
+          });
+        }
+        applyState(isUnlocked());
+      }
+
+      window.addEventListener("popstate", function () {
+        if (isUnlocked()) return;
+        setTimeout(function () {
+          var em = document.getElementById("exitModal");
+          if (em) em.classList.remove("open");
+        }, 0);
+      });
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", bindLock);
+      } else {
+        bindLock();
+      }
+    })();
+  </script>
+</body>
+</html>
