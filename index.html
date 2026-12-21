@@ -1352,7 +1352,7 @@
         <div class="brand-box">
           <div class="brand-logo">5</div>
           <div class="brand-title">어린이 오목</div>
-          <span class="size-pill" id="mobSizePill">13×13</span>
+          <span class="size-pill" id="mobSizePill">9×9</span>
         </div>
         <div class="icon-btn-row">
           <button class="icon-btn" id="btnMaxMob" title="최대화 / 전체화면">⛶</button>
@@ -1413,7 +1413,7 @@
           <div class="brand-box">
             <div class="brand-logo">5</div>
             <div class="brand-title">어린이 오목</div>
-            <span class="size-pill" id="pcSizePill">13×13</span>
+            <span class="size-pill" id="pcSizePill">9×9</span>
           </div>
           <div class="icon-btn-row">
             <button class="icon-btn" id="btnMaxPc" title="최대화 / 전체화면">⛶</button>
@@ -1423,7 +1423,7 @@
         </div>
 
         <button class="mode-bar-btn" id="btnQuickMode">
-          <span class="mode-bar-text" id="pcModeSummary">🤖 봇 대전 · 13×13 · 흑(나)</span>
+          <span class="mode-bar-text" id="pcModeSummary">🤖 봇 대전 · 9×9 · 흑(나)</span>
           <span class="mode-bar-badge">변경</span>
         </button>
 
@@ -1543,8 +1543,8 @@
       <div class="field-group">
         <div class="field-label">1. 바둑판 크기</div>
         <div class="seg-row cols-3" id="segSize">
-          <button class="seg-btn" data-val="9">9×9 연습</button>
-          <button class="seg-btn active" data-val="13">13×13 추천</button>
+          <button class="seg-btn active" data-val="9">9×9 추천</button>
+          <button class="seg-btn" data-val="13">13×13 보통</button>
           <button class="seg-btn" data-val="15">15×15 정통</button>
         </div>
       </div>
@@ -1660,7 +1660,7 @@
       /* =========================================================
          1. 상수 및 게임 상태
          ========================================================= */
-      const STORAGE_KEY = "omok_kids_v3_save";
+      const STORAGE_KEY = "omok_kids_v4_save";
       const EMPTY = 0;
       const BLACK = 1;
       const WHITE = 2;
@@ -1688,7 +1688,7 @@
       }
 
       let state = {
-        size: 13,              // 9 | 13 | 15
+        size: 9,               // 9 | 13 | 15
         board: [],
         moves: [],             // [{ r, c, color }]
         turn: BLACK,
